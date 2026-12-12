@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS write_limits (
+ scope TEXT NOT NULL,
+ bucket INTEGER NOT NULL,
+ n INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(scope,bucket)
+);

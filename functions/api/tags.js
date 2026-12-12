@@ -1,3 +1,4 @@
+import {guard,validDevice} from './guard.js';
 import ids from './restaurant-ids.json';
 const valid=new Set(ids), tags=new Set(['安静','热闹','独食','聚餐','约会','不用等','要排队']);
 const json=(v,status=200,headers={})=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}});
@@ -15,7 +16,8 @@ async function snapshot(db,id){
 }
 export async function onRequestGet({request,env}){
   const {id,headers}=identity(request);
-  try{return json(await snapshot(env.DB,id),200,headers)}catch{return json({error:'Service unavailable'},503,headers)}
+  const device=request.headers.get('X-Device-ID');
+  try{return json(await snapshot(env.DB,validDevice(device)?device:id),200,headers)}catch{return json({error:'Service unavailable'},503,headers)}
 }
 export async function onRequestPost({request,env}){
   if(request.headers.get('Origin')!==new URL(request.url).origin)return json({error:'Invalid origin'},403);
@@ -24,13 +26,14 @@ export async function onRequestPost({request,env}){
   try{
     const raw=await request.text();if(raw.length>2048)return json({error:'Too large'},413);
     let v;try{v=JSON.parse(raw)}catch{return json({error:'Invalid JSON'},400)}
-    if(!v||typeof v.restaurant!=='string'||!Array.isArray(v.tags)||v.tags.length>7||v.tags.some(t=>!tags.has(t)))return json({error:'Invalid vote'},400);
+    if(!v||typeof v!=='object'||Object.keys(v).some(k=>!['restaurant','tags','device','token'].includes(k))||!validDevice(v.device)||typeof v.restaurant!=='string'||!Array.isArray(v.tags)||v.tags.length>7||v.tags.some(t=>!tags.has(t)))return json({error:'Invalid vote'},400);
     if(!valid.has(v.restaurant)&&!(await env.DB.prepare("SELECT id FROM community_restaurants WHERE id=? AND status='approved'").bind(v.restaurant).first()))return json({error:'Invalid restaurant'},400,headers);
     const selected=[...new Set(v.tags)];
     for(const pair of [['安静','热闹'],['不用等','要排队']])if(pair.every(t=>selected.includes(t)))return json({error:'Conflicting tags'},400);
+    const gate=await guard(request,env,v,'tags');if(gate!==200)return json({error:'verification_or_limit'},gate,headers);
     const db=env.DB;
     // One anonymous browser can revise its own contribution; the same selection cannot inflate counts.
-    await db.batch([db.prepare('DELETE FROM votes WHERE restaurant=? AND browser=?').bind(v.restaurant,id),...selected.map(t=>db.prepare('INSERT INTO votes (restaurant,browser,tag) VALUES (?,?,?)').bind(v.restaurant,id,t))]);
-    return json(await snapshot(db,id),200,headers);
+    await db.batch([db.prepare('DELETE FROM votes WHERE restaurant=? AND browser=?').bind(v.restaurant,v.device),...selected.map(t=>db.prepare('INSERT INTO votes (restaurant,browser,tag) VALUES (?,?,?)').bind(v.restaurant,v.device,t))]);
+    return json(await snapshot(db,v.device),200,headers);
   }catch{return json({error:'Service unavailable'},503,headers)}
 }

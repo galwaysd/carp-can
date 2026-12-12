@@ -1,3 +1,4 @@
+import {guard,validDevice} from './guard.js';
 import seed from './seed-places.json';
 const areas={la:[34.015,-118.19,34.15,-117.98],ny:[40.735,-73.85,40.79,-73.80]};
 const cuisines=new Set(['chinese','japanese','korean','southeast','dessert','asian']);
@@ -16,12 +17,16 @@ export async function onRequestPost({request,env}){
  const raw=await request.text();if(raw.length>3000)return json({error:'size'},413,headers);
  let v;try{v=JSON.parse(raw)}catch{return json({error:'invalid'},400,headers);}
  const db=env.DB;
+ if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['name','address','city','cuisine','lat','lon','action','restaurant','device','token'].includes(k)))return json({error:'invalid'},400,headers);
+ if(!validDevice(v.device))return json({error:'device'},400,headers);
+ if(v.action&&v.action!=='report')return json({error:'invalid'},400,headers);
  if(v?.action==='report'){
  const rid=v.restaurant;
  if(typeof rid!=='string'||(!seed.some(r=>r.id===rid)&&!(await db.prepare("SELECT id FROM community_restaurants WHERE id=? AND status='approved'").bind(rid).first())))return json({error:'invalid'},400,headers);
- const existing=await db.prepare('SELECT 1 FROM restaurant_reports WHERE restaurant=? AND reporter=?').bind(rid,id).first();
+ const gate=await guard(request,env,v,'report');if(gate!==200)return json({error:'verification_or_limit'},gate,headers);
+ const existing=await db.prepare('SELECT 1 FROM restaurant_reports WHERE restaurant=? AND reporter=?').bind(rid,v.device).first();
  if(existing)return json({status:'reported'},200,headers);
- const result=await db.prepare("INSERT OR IGNORE INTO restaurant_reports(restaurant,reporter) SELECT ?,? WHERE (SELECT COUNT(*) FROM restaurant_reports WHERE reporter=? AND created_at>unixepoch()-86400)<10").bind(rid,id,id).run();
+ const result=await db.prepare("INSERT OR IGNORE INTO restaurant_reports(restaurant,reporter) SELECT ?,? WHERE (SELECT COUNT(*) FROM restaurant_reports WHERE reporter=? AND created_at>unixepoch()-86400)<10").bind(rid,v.device,v.device).run();
  if(!result.meta.changes)return json({error:'limit'},429,headers);
  return json({status:'reported'},201,headers);
  }
@@ -31,8 +36,9 @@ export async function onRequestPost({request,env}){
  if(seed.some(r=>r.city===city&&similar(r)))return json({error:'duplicate'},409,headers);
  const {results}=await db.prepare("SELECT name,address,lat,lon FROM community_restaurants WHERE city=? AND status!='rejected' AND (lower(name)=lower(?) OR (lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?))").bind(city,name,lat-.001,lat+.001,lon-.001,lon+.001).all();
  if(results.some(similar))return json({error:'duplicate'},409,headers);
- const result=await db.prepare("INSERT OR IGNORE INTO community_restaurants(id,name,address,city,cuisine,lat,lon,submitter,status) SELECT ?,?,?,?,?,?,?,?,'approved' WHERE (SELECT COUNT(*) FROM community_restaurants WHERE submitter=? AND created_at>unixepoch()-86400)<5").bind('community/'+crypto.randomUUID(),name,address,city,cuisine,lat,lon,id,id).run();
+ const gate=await guard(request,env,v,'restaurant');if(gate!==200)return json({error:'verification_or_limit'},gate,headers);
+ const result=await db.prepare("INSERT OR IGNORE INTO community_restaurants(id,name,address,city,cuisine,lat,lon,submitter,status) SELECT ?,?,?,?,?,?,?,?,'pending' WHERE (SELECT COUNT(*) FROM community_restaurants WHERE submitter=? AND created_at>unixepoch()-86400)<5").bind('community/'+crypto.randomUUID(),name,address,city,cuisine,lat,lon,v.device,v.device).run();
  if(!result.meta.changes)return json({error:'duplicate_or_limit'},409,headers);
- return json({status:'approved',verified:false},201,headers);
+ return json({status:'pending',verified:false},201,headers);
  }catch{return json({error:'unavailable'},503,headers);}
 }

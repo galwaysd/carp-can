@@ -12,10 +12,10 @@ Cān 是已公开上线的 Web App，无需安装或注册即可浏览。当前�
 
 | 模块 | 实际功能 | 使用边界 |
 |---|---|---|
-| 餐厅地图 | 鲤鱼定位标记、地图与列表联动、店名及菜系搜索 | 初始数据来自 OSM 快照，非实时营业信息 |
-| 用餐体验 | 安静、热闹、独食、聚餐、约会、排队等共享标签 | 网友匿名提供，不代表官方认证 |
-| 社区补充 | 提交店名、地址、菜系并在地图选点 | 校验格式、区域和重复项，通过后自动收录；尚未独立核实 |
-| 地址举报 | 每个浏览器可举报错误位置，累计三次不同浏览器举报后提示位置受到质疑 | 浏览器身份不等于独立真人，举报不会自动删除餐厅 |
+| 餐厅地图 | 菜系颜色标记、地图聚合与列表联动、店名及菜系搜索 | 初始数据来自 OSM 快照，非实时营业信息 |
+| 用餐体验 | 安静、热闹、独食、聚餐、约会、排队等共享标签 | 匿名真实投票与参考推断分开显示，不代表官方认证 |
+| 社区补充 | 提交店名、地址、菜系并在地图选点 | 校验格式、区域和重复项，通过格式检查后进入待审核队列；批准后公开 |
+| 地址举报 | 每个匿名设备可举报错误位置，累计三次不同浏览器举报后提示位置受到质疑 | 浏览器身份不等于独立真人，举报不会自动删除餐厅 |
 | 选址参考 | 菜系分布、约 1 km² 网格密度排行、共享标签统计 | 反映已收录供给，不代表实际需求、客流、租金或投资回报 |
 | 多语言 | 自动识别浏览器语言、手动切换并记住设置 | 支持八种语言；原始店名和地址保留 |
 | 移动端 | 手机、平板和桌面浏览器可访问 | 已通过 iPhone 13、Pixel 7 的 Chromium 模拟测试，非实体设备验收 |
@@ -53,6 +53,7 @@ python3 -m http.server 8000 --directory public
 npx wrangler d1 execute asian-dish-tags --local --file schema.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/002_community.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/003_reports.sql
+npx wrangler d1 execute asian-dish-tags --local --file migrations/004_limits.sql
 npx wrangler pages dev public
 ```
 
@@ -62,18 +63,17 @@ npx wrangler pages dev public
 
 ```sh
 python3 -m pip install playwright
-python3 tests/mobile.py
-python3 tests/community.py
+python3 tests/review.py
 ```
 
-测试脚本使用 Chrome，默认目标以脚本内 URL 为准，可通过 AD_URL 覆盖支持该变量的脚本。tests/shared.py 会在其指定站点提交并撤回测试投票，仅在获得该站点运营者授权后运行；建议先使用自有测试环境。社区测试验证表单、选点、重复检测及无效请求，尚未完成真实新增餐厅的全流程生产验收。
+测试脚本使用 Chrome；review.py 默认连接本地 8794 端口，可用 AD_URL 指定目标。旧版 shared.py/community.py 保留为历史测试，不适用于新版正式人机验证。真实通过 Turnstile 的生产写入需要人工验证。
 
 ## 数据、隐私与权利
 
 - 地图及初始餐厅数据：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0；数据快照来自 [BBBike](https://download.bbbike.org/osm/bbbike/)。
 - Leaflet 采用其原有许可，见 public/vendor/LEAFLET-LICENSE。
-- 无需注册。Cookie 用于识别匿名浏览器贡献，用户可修改或撤回自己的体验标签；清除 Cookie 可能绕过去重。
-- 每个浏览器每日最多提交五家餐厅。自动审核不等于确认餐厅真实存在。
+- 无需注册。localStorage UUID 用于识别匿名设备贡献，用户可修改或撤回自己的体验标签；清除本地存储可重置设备标识，写入还须经过 Turnstile 与 IP/设备限流。
+- 每个匿名设备每日最多提交五家餐厅；餐厅待人工批准后公开。体验参考推断与真实投票分开统计。
 - 仓库公开可查看，但尚未为项目自有源码声明独立开源许可证；第三方组件和数据仍遵守各自许可。
 
 ## 开发者与反馈
@@ -81,3 +81,7 @@ python3 tests/community.py
 开发者：[galwaysd](https://github.com/galwaysd)  
 发现错误地址可直接在餐厅详情举报；产品问题、功能建议请提交 [GitHub Issues](https://github.com/galwaysd/carp-can/issues)。
 
+
+## 审核与验证
+
+生产环境使用 Cloudflare Turnstile，密钥仅在 Pages Secret 中配置。审核操作由已授权的 Wrangler 操作者运行 scripts/moderate.py 的 list、approve、reject、rollback-device。浏览无需登录。
