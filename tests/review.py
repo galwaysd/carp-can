@@ -7,7 +7,7 @@ seed=json.load(open('public/seed.json'))['cities']
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome',headless=True)
  ctx=b.new_context(**p.devices['iPhone 13'],locale='zh-CN',geolocation={'latitude':34.08,'longitude':-118.10},permissions=['geolocation'])
- page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(e.stack or str(e)))
  page.goto(url,wait_until='domcontentloaded')
  expect(page.locator('#status')).to_contain_text('共享标签在线',timeout=30000)
  assert page.locator('#list article').count()==50

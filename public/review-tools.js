@@ -14,3 +14,32 @@ export const colors={chinese:'#a44e33',japanese:'#486a93',korean:'#865a91',south
 export function km(a,b){const rad=Math.PI/180;const x=Math.sin((b[0]-a[0])*rad/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((b[1]-a[1])*rad/2)**2;return 6371*2*Math.asin(Math.min(1,Math.sqrt(x)))}
 export function clusterRows(rows,project,grid=52){const bins=new Map();for(const r of rows){const p=project(r);const key=Math.floor(p.x/grid)+','+Math.floor(p.y/grid);if(!bins.has(key))bins.set(key,[]);bins.get(key).push(r)}return [...bins.values()]}
 export function densityCells(rows,a){const latStep=1/111.32,lonStep=1/(111.32*Math.cos(a.center[0]*Math.PI/180));const cells=new Map();for(const r of rows){const i=Math.floor((r.lat-a.bbox[0])/latStep),j=Math.floor((r.lon-a.bbox[1])/lonStep),key=i+','+j;if(!cells.has(key)){const lat=a.bbox[0]+i*latStep,lon=a.bbox[1]+j*lonStep;cells.set(key,{bounds:[[lat,lon],[lat+latStep,lon+lonStep]],rows:[]})}cells.get(key).rows.push(r)}return [...cells.values()].sort((a,b)=>b.rows.length-a.rows.length)}
+
+const reviewNotices={
+ en:'Submissions are displayed only after review and approval.',
+ 'zh-Hans':'提交后经审核才会显示。',
+ 'zh-Hant':'提交後經審核才會顯示。',
+ ja:'投稿は審査・承認後に表示されます。',
+ ko:'제출한 식당은 검토 및 승인 후 표시됩니다.',
+ es:'Los envíos se muestran solo después de su revisión y aprobación.',
+ vi:'Thông tin chỉ hiển thị sau khi được xét duyệt.',
+ th:'ข้อมูลจะแสดงหลังจากตรวจสอบและอนุมัติแล้ว'
+};
+export const reviewNotice=lang=>reviewNotices[lang]||reviewNotices.en;
+export function densityName(cell){
+ const streets=new Map();
+ const center=cell.bounds[0].map((x,i)=>(x+cell.bounds[1][i])/2);
+ for(const r of cell.rows){
+  const street=(r.street||'').trim();
+  if(!street)continue;
+  const entry=streets.get(street)||{count:0,dist:Infinity};
+  entry.count++;entry.dist=Math.min(entry.dist,km(center,[r.lat,r.lon]));streets.set(street,entry);
+ }
+ const ranked=[...streets.entries()].sort((a,b)=>b[1].count-a[1].count||a[1].dist-b[1].dist||a[0].localeCompare(b[0]));
+ if(ranked.length)return ranked[0][0];
+ const addressed=cell.rows.find(r=>r.address&&!r.address_approx);
+ return addressed?.address||cell.rows[0]?.name||center.map(n=>n.toFixed(3)).join(', ');
+}
+
+const retryLabels={en:'Retry','zh-Hans':'重试','zh-Hant':'重試',ja:'再試行',ko:'다시 시도',es:'Reintentar',vi:'Thử lại',th:'ลองอีกครั้ง'};
+export const retryLabel=lang=>retryLabels[lang]||retryLabels.en;
