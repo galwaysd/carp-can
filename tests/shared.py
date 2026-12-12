@@ -1,6 +1,6 @@
 import json
 from playwright.sync_api import sync_playwright,expect
-url='https://asian-dish.pages.dev/'
+url='https://can-dish.pages.dev/'
 restaurant=json.load(open('public/seed.json'))['cities']['ny'][0]
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome',headless=True)

@@ -1,6 +1,6 @@
 import os
 from playwright.sync_api import sync_playwright,expect
-url=os.environ.get('AD_URL','https://asian-dish.pages.dev/')
+url=os.environ.get('AD_URL','https://can-dish.pages.dev/')
 with sync_playwright() as p:
  b=p.chromium.launch(channel='chrome',headless=True)
  for device in ['iPhone 13','Pixel 7']:

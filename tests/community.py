@@ -1,6 +1,6 @@
 import json,os
 from playwright.sync_api import sync_playwright,expect
-url=os.environ.get('AD_URL','https://asian-dish.pages.dev/').rstrip('/')+'/'
+url=os.environ.get('AD_URL','https://can-dish.pages.dev/').rstrip('/')+'/'
 origin=url.rstrip('/')
 seed=json.load(open('public/seed.json'))['cities']['la']
 r=next(r for r in seed if len(r['address'])>=5 and any(c.isdigit() for c in r['address']))
