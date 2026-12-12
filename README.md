@@ -64,9 +64,10 @@ npx wrangler pages dev public
 ```sh
 python3 -m pip install playwright
 python3 tests/review.py
+node tests/moderation.mjs  # Node.js 22+
 ```
 
-测试脚本使用 Chrome；review.py 默认连接本地 8794 端口，可用 AD_URL 指定目标。旧版 shared.py/community.py 保留为历史测试，不适用于新版正式人机验证。真实通过 Turnstile 的生产写入需要人工验证。
+测试脚本使用 Chrome；review.py 默认连接本地 8794 端口，可用 AD_URL 指定目标。旧版 shared.py/community.py 保留为历史测试，不适用于新版正式人机验证。moderation.mjs 使用隔离 SQLite 数据库及模拟验证响应，验证真实服务端处理逻辑与审核状态转换；不写入生产数据库。真实通过 Turnstile 的生产写入仍需真人验证。
 
 ## 数据、隐私与权利
 
@@ -84,4 +85,16 @@ python3 tests/review.py
 
 ## 审核与验证
 
-生产环境使用 Cloudflare Turnstile，密钥仅在 Pages Secret 中配置。审核操作由已授权的 Wrangler 操作者运行 scripts/moderate.py 的 list、approve、reject、rollback-device。浏览无需登录。
+生产环境使用 Cloudflare Turnstile，密钥仅在 Pages Secret 中配置。审核操作由已授权的 Wrangler 操作者运行 scripts/moderate.py 的 list、approve、reject、withdraw、rollback-device。浏览无需登录。
+
+审核命令（仅限已授权的项目维护者）：
+
+```sh
+python3 scripts/moderate.py list
+python3 scripts/moderate.py approve <community-id>
+python3 scripts/moderate.py reject <community-id>
+python3 scripts/moderate.py withdraw <community-id>
+python3 scripts/moderate.py rollback-device <device-uuid>
+```
+
+withdraw 仅撤下已批准餐厅；rollback-device 清除指定设备的体验投票。加 --local 可针对本地开发数据库执行。
