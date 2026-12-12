@@ -1,10 +1,13 @@
 <p align="center"><img src="public/assets/koi.svg" width="88" alt="Cān koi logo"></p>
 
-<h1 align="center">Cān · 餐 | carp-can</h1>
-<p align="center">亚洲美食地图 · 发现下一家好餐厅</p>
+<h1 align="center">Cān · 餐</h1>
+<p align="center"><strong>按氛围找餐厅：安静还是热闹，独食还是聚餐，要不要排队。</strong></p>
+<p align="center">Google Maps 告诉你哪有餐厅，cān 告诉你哪家适合你现在的状态。</p>
 <p align="center"><a href="https://can-dish.pages.dev/"><strong>在线使用</strong></a> · <a href="README.en.md">English</a> · <a href="https://github.com/galwaysd/carp-can/issues/new">提出意见</a></p>
 
-Cān 是一个免费的亚洲餐厅发现地图与餐饮供给分析工具。无需安装、无需注册，即可在浏览器使用。目前覆盖洛杉矶圣盖博谷及周边、纽约法拉盛及周边。
+![cān 餐厅氛围地图](public/assets/screenshot.png)
+
+免费、免注册、免安装，打开浏览器就能用。圣盖博谷 543 家 + 法拉盛 107 家亚洲餐厅，七种氛围标签：安静、热闹、独食、聚餐、约会、不用等、要排队。食客按氛围找店，老板看选址密度，同一份数据两边用。
 
 ## 产品功能
 

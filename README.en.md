@@ -1,10 +1,13 @@
 <p align="center"><img src="public/assets/koi.svg" width="88" alt="Cān koi logo"></p>
 
-<h1 align="center">Cān · 餐 | carp-can</h1>
-<p align="center">Asian food map · Discover your next great restaurant</p>
-<p align="center"><a href="https://can-dish.pages.dev/"><strong>Open Cān</strong></a> · <a href="README.md">简体中文</a> · <a href="https://github.com/galwaysd/carp-can/issues/new">Feedback</a></p>
+<h1 align="center">Cān · 餐</h1>
+<p align="center"><strong>Find Asian restaurants by vibe: quiet or lively, solo or group, queue or no queue.</strong></p>
+<p align="center">Google Maps tells you where restaurants are. cān tells you which one fits your mood.</p>
+<p align="center"><a href="https://can-dish.pages.dev/"><strong>Try it live</strong></a> · <a href="README.md">简体中文</a> · <a href="https://github.com/galwaysd/carp-can/issues/new">Feedback</a></p>
 
-Cān is a free, browser-based Asian restaurant discovery map and a restaurant supply analysis tool. Browse without installing an app or creating an account. It currently covers the San Gabriel Valley and surrounding areas in Los Angeles, and Flushing and surrounding areas in New York.
+![cān restaurant vibe map](public/assets/screenshot.png)
+
+Free, no sign-up, no install. 650 Asian restaurants across San Gabriel Valley and Flushing, tagged with seven vibes: quiet, lively, solo-friendly, group, date, no queue, expect a queue. Diners find the right spot; owners see site-selection density. One dataset, both sides.
 
 ## Features
 
