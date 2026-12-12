@@ -24,7 +24,8 @@ export async function onRequestPost({request,env}){
   try{
     const raw=await request.text();if(raw.length>2048)return json({error:'Too large'},413);
     let v;try{v=JSON.parse(raw)}catch{return json({error:'Invalid JSON'},400)}
-    if(!v||!valid.has(v.restaurant)||!Array.isArray(v.tags)||v.tags.length>7||v.tags.some(t=>!tags.has(t)))return json({error:'Invalid vote'},400);
+    if(!v||typeof v.restaurant!=='string'||!Array.isArray(v.tags)||v.tags.length>7||v.tags.some(t=>!tags.has(t)))return json({error:'Invalid vote'},400);
+    if(!valid.has(v.restaurant)&&!(await env.DB.prepare("SELECT id FROM community_restaurants WHERE id=? AND status='approved'").bind(v.restaurant).first()))return json({error:'Invalid restaurant'},400,headers);
     const selected=[...new Set(v.tags)];
     for(const pair of [['安静','热闹'],['不用等','要排队']])if(pair.every(t=>selected.includes(t)))return json({error:'Conflicting tags'},400);
     const db=env.DB;
