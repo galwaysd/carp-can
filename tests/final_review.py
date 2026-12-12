@@ -31,16 +31,25 @@ with sync_playwright() as p:
    dm.locator('.leaflet-control-zoom-out').click();page.wait_for_timeout(400);assert grid_ok(),(city,'zoom out')
    print('PASS',device,city,'top 5:',', '.join(names),'scroll/zoom grids',flush=True)
    page.locator('#close').click()
+  def assert_widget(action):
+   box=page.locator('.verification-box[data-action='+action+']')
+   box.scroll_into_view_if_needed()
+   expect(box).to_be_visible()
+   if url.startswith('https://'):
+    # The provider encapsulates its iframe in a closed shadow root.
+    # Check the attached provider frame and its visible host, never its token.
+    for _ in range(60):
+     frames=[f for f in page.frames if f.url.startswith('https://challenges.cloudflare.com/') and '/turnstile/' in f.url]
+     if frames and box.evaluate('e=>e.clientWidth>0&&e.clientHeight>=60'):
+      return
+     page.wait_for_timeout(500)
+    raise AssertionError(action+' provider frame not attached')
   page.locator('#add-restaurant').click()
   expect(page.locator('.review-notice')).to_have_text('提交后经审核才会显示。')
-  expect(page.locator('.verification-box[data-action=restaurant]')).to_be_visible()
-  if url.startswith('https://'):
-   expect(page.locator('.verification-box[data-action=restaurant] iframe')).to_be_visible(timeout=30000)
+  assert_widget('restaurant')
   page.locator('#close').click()
   page.locator('#list article').first.click()
-  expect(page.locator('.verification-box[data-action=tags]')).to_be_visible()
-  if url.startswith('https://'):
-   expect(page.locator('.verification-box[data-action=tags] iframe')).to_be_visible(timeout=30000)
+  assert_widget('tags')
   page.locator('#close').click()
   assert not errors,errors
   print('PASS',device,'review notice and verification widget',flush=True)
