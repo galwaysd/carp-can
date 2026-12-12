@@ -15,7 +15,7 @@ function options(id,items){const node=$(id),old=node.value;node.replaceChildren(
 function localize(){
  document.documentElement.lang=lang;
  document.title='Cān · 餐';
- const footerLabels={en:['Developer:','Source code','Send feedback'],'zh-Hans':['开发者：','项目源码','提出意见'],'zh-Hant':['開發者：','專案原始碼','提供意見'],ja:['開発者：','ソースコード','ご意見・ご要望'],ko:['개발자:','소스 코드','의견 보내기'],es:['Desarrollador:','Código fuente','Enviar sugerencias'],vi:['Nhà phát triển:','Mã nguồn','Gửi góp ý'],th:['ผู้พัฒนา:','ซอร์สโค้ด','ส่งความคิดเห็น']};const fl=footerLabels[lang]||footerLabels.en;$('developer-label').textContent=fl[0];$('source-link').textContent=fl[1];$('feedback-link').textContent=fl[2];
+ const footerLabels={en:['Developer:','Source code','Send feedback'],'zh-Hans':['开发者：','项目源码','提出意见'],'zh-Hant':['開發者：','專案原始碼','提供意見'],ja:['開発者：','ソースコード','ご意見・ご要望'],ko:['개발자:','소스 코드','의견 보내기'],es:['Desarrollador:','Código fuente','Enviar sugerencias'],vi:['Nhà phát triển:','Mã nguồn','Gửi góp ý'],th:['ผู้พัฒนา:','ซอร์สโค้ด','ส่งความคิดเห็น']};const fl=footerLabels[lang]||footerLabels.en;$('developer-label').textContent=fl[0];$('feedback-link').textContent=fl[2];
  $('subtitle').textContent=t('subtitle');
  options('city',[['la',t('cityLa')],['ny',t('cityNy')]]);
  options('cuisine',[['',t('allCuisine')],...cuisine.map(k=>[k,t(k)])]);
