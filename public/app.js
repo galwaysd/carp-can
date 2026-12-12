@@ -15,7 +15,7 @@ function options(id,items){const node=$(id),old=node.value;node.replaceChildren(
 function localize(){
  document.documentElement.lang=lang;
  document.title='Cān · 餐';
- $('subtitle').textContent=t('subtitle');
+ $('subtitle').textContent=t('subtitle');$('subtitle-en').hidden=lang==='en';
  options('city',[['la',t('cityLa')],['ny',t('cityNy')]]);
  options('cuisine',[['',t('allCuisine')],...cuisine.map(k=>[k,t(k)])]);
  options('tag',[['',t('allTags')],...Object.keys(tags).map(k=>[k,tagLabel(k)])]);
