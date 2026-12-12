@@ -1,4 +1,4 @@
-# Cān / 餐
+# carp-cān餐 · Cān / 餐
 
 Live: https://can-dish.pages.dev/ (Cān); legacy: https://can-449.pages.dev/ and https://asian-dish.pages.dev/
 
