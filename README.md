@@ -1,6 +1,6 @@
 # Cān / 餐
 
-Live: https://can-449.pages.dev/ (Cān); original: https://asian-dish.pages.dev/
+Live: https://can-dish.pages.dev/ (Cān); legacy: https://can-449.pages.dev/ and https://asian-dish.pages.dev/
 
 Asian cuisine restaurant discovery and mapped supply insights for San Gabriel Valley and Flushing. 650 OSM restaurant records (543 + 107), with Leaflet maps, search, cuisine and experience filters.
 
