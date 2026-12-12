@@ -39,7 +39,7 @@ function show(r){if(map)map.setView([r.lat,r.lon],16);const d=modal(r.name);el('
 }
 function rows(){const q=$('search').value.trim().toLowerCase(),c=$('cuisine').value,k=$('tag').value;return all[$('city').value].filter(r=>(!q||r.name.toLowerCase().includes(q))&&(!c||r.groups.includes(c))&&(!k||shared[r.id]?.[k]>0));}
 function render(){if(layer)layer.clearLayers();const list=$('list');list.replaceChildren();const found=rows();
- for(const r of found){const item=el('article','',list);item.tabIndex=0;el('strong',r.name,item);el('p',r.groups.map(k=>t(k)).join(' · ')+' · '+(r.address||t('addressMissing')),item);el('small',summary(r.id)||t('noTags'),item);item.onclick=()=>show(r);item.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(r)}};if(layer)L.circleMarker([r.lat,r.lon],{radius:6,color:'#9b422d',fillOpacity:.7}).addTo(layer).on('click',()=>show(r));}
+ for(const r of found){const item=el('article','',list);item.tabIndex=0;el('strong',r.name,item);el('p',r.groups.map(k=>t(k)).join(' · ')+' · '+(r.address||t('addressMissing')),item);el('small',summary(r.id)||t('noTags'),item);item.onclick=()=>show(r);item.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(r)}};if(layer)L.marker([r.lat,r.lon],{icon:L.icon({iconUrl:'./assets/koi.svg',iconSize:[24,24],iconAnchor:[12,12],className:'koi-marker'}),alt:r.name,title:r.name}).addTo(layer).on('click',()=>show(r));}
  if(!found.length&&loaded)el('p',t('noResults'),list);
  $('status').textContent=dataError?t('dataError'):!loaded?t('loading'):t('status',{n:found.length,total:all[$('city').value].length})+' · '+t(ready?'online':'offline');
 }
