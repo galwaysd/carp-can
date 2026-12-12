@@ -1,0 +1,6 @@
+{
+  "name": "asian-dish",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-12",
+  "d1_databases": [{"binding":"DB","database_name":"asian-dish-tags","database_id":"64dff80b-e22f-4255-99c5-5c924e9fa3ea"}]
+}
