@@ -1,4 +1,4 @@
-# Asian Dish / 华人饭
+# Cān / 餐
 
 Live: https://asian-dish.pages.dev/
 

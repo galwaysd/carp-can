@@ -13,7 +13,7 @@ function option(parent,value,label){const o=el('option',label,parent);o.value=va
 function options(id,items){const node=$(id),old=node.value;node.replaceChildren();for(const [value,label] of items)option(node,value,label);if(items.some(([v])=>v===old))node.value=old;}
 function localize(){
  document.documentElement.lang=lang;
- document.title='Asian Dish · 华人饭';
+ document.title='Cān · 餐';
  $('subtitle').textContent=t('subtitle');
  options('city',[['la',t('cityLa')],['ny',t('cityNy')]]);
  options('cuisine',[['',t('allCuisine')],...cuisine.map(k=>[k,t(k)])]);
