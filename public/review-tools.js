@@ -43,3 +43,25 @@ export function densityName(cell){
 
 const retryLabels={en:'Retry','zh-Hans':'重试','zh-Hant':'重試',ja:'再試行',ko:'다시 시도',es:'Reintentar',vi:'Thử lại',th:'ลองอีกครั้ง'};
 export const retryLabel=lang=>retryLabels[lang]||retryLabels.en;
+
+const matchWords={
+ en:['Match','Community votes','Estimated experience','Ranked by distance','Community evidence first; then address availability'],
+ 'zh-Hans':['匹配理由','网友投票','体验参考','按距离排序','网友投票优先，其次有地址优先'],
+ 'zh-Hant':['符合原因','網友投票','體驗參考','按距離排序','網友投票優先，其次有地址優先'],
+ ja:['一致理由','ユーザー投票','推定体験','距離順','投票を優先、次に住所あり'],
+ ko:['일치 이유','사용자 투표','추정 경험','거리순','투표 우선, 주소 정보 우선'],
+ es:['Coincidencia','Votos de la comunidad','Experiencia estimada','Por distancia','Primero votos, luego disponibilidad de dirección'],
+ vi:['Lý do phù hợp','Bình chọn cộng đồng','Trải nghiệm ước tính','Theo khoảng cách','Ưu tiên bình chọn, sau đó địa chỉ'],
+ th:['เหตุผลที่ตรงกัน','คะแนนชุมชน','ประสบการณ์โดยประมาณ','เรียงตามระยะทาง','ให้คะแนนชุมชนก่อน แล้วจึงข้อมูลที่อยู่']
+};
+export const matchText=(lang,i)=>(matchWords[lang]||matchWords.en)[i];
+const opposite={'安静':'热闹','热闹':'安静','不用等':'要排队','要排队':'不用等'};
+// Explicit community evidence overrides conflicting reference estimates.
+export function matchEvidence(r,k,votes={}){
+ if(!k)return null;
+ const positive=Number(votes[k]||0),negative=Number(votes[opposite[k]]||0);
+ if(positive>0&&positive>negative)return 'community';
+ if(negative>0)return null;
+ if(r.seed_tags?.includes(k)&&!r.seed_tags.includes(opposite[k]))return 'seed';
+ return null;
+}

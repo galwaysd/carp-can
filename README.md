@@ -17,7 +17,7 @@
 |---|---|
 | 互动地图 | 六种菜系颜色标记、地图聚合、地图与餐厅列表联动；点击聚合标记放大，支持回到全城视角。 |
 | 搜索与筛选 | 按店名搜索，筛选中餐、日料、韩餐、东南亚餐、奶茶甜品及其他亚洲美食；筛选后地图自动调整视角。 |
-| 用餐体验 | 七种标签：安静、热闹、独食、聚餐、约会、不用等、要排队；网友投票和参考推断分别显示。 |
+| 用餐体验 | 七种标签：安静、热闹、独食、聚餐、约会、不用等、要排队；网友投票和参考推断分别显示；筛选仅展示匹配的餐厅，每张卡片标明匹配依据，无标签餐厅不混入。 |
 | 附近餐厅 | 经浏览器授权获取定位，按距离排序并显示约略直线距离。 |
 | 餐厅详情 | 查看已有地址、OSM 营业时间、电话及餐厅网站资料，支持跳转 Google Maps 或 OpenStreetMap。 |
 | 多端浏览 | 支持手机、平板与桌面浏览器；列表每批加载 50 家，桌面浏览时地图保持可见。 |
@@ -34,9 +34,9 @@
 
 - **补充餐厅**：免注册提交店名、街道地址、菜系与地图位置；校验通过后进入待审核队列，批准后才公开。
 - **共享体验**：同一匿名设备对同一家店的标签覆盖更新，可撤回自己的贡献，不重复计票。
-- **纠错举报**：三个不同匿名标识举报同一位置后，显示位置受到质疑，不自动删除餐厅。
+- **纠错举报**：30 天内三个不同 IP 哈希举报同一位置后，显示位置受到质疑，不自动删除餐厅。
 - **人机验证**：提交餐厅及保存标签前显示 Cloudflare Turnstile；服务端校验 token、有效餐厅 ID、七种预定义标签及允许字段。
-- **防滥用与审核**：设备和 IP 限流，每设备每天最多提交五家餐厅；授权维护者可批准、拒绝、撤下餐厅，并按设备回滚投票。
+- **防滥用与审核**：设备和 IP 限流，每设备及每 IP 哈希每天最多提交五家餐厅，待审核条目 14 天后过期；授权维护者可批准、拒绝、撤下餐厅，并按设备回滚投票。
 
 ## 数据覆盖与语言
 
@@ -77,6 +77,7 @@ npx wrangler d1 execute asian-dish-tags --local --file schema.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/002_community.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/003_reports.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/004_limits.sql
+npx wrangler d1 execute asian-dish-tags --local --file migrations/005_abuse.sql
 npx wrangler pages dev public --port 8794
 ```
 
@@ -84,7 +85,7 @@ npx wrangler pages dev public --port 8794
 
 ## 审核管理
 
-仅限具备 Wrangler 授权的维护者：
+仅限具备 Wrangler 授权的维护者。须预先安装 Wrangler 4.173.1，或设置 CAN_WRANGLER 指向该版本的可执行文件；脚本不会自动下载：
 
 ```sh
 python3 scripts/moderate.py list
@@ -111,7 +112,7 @@ node tests/moderation.mjs  # Node.js 22+
 
 - 地图及初始餐厅数据：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0；快照来自 [BBBike](https://download.bbbike.org/osm/bbbike/)。
 - Leaflet 保留原有许可，见 `public/vendor/LEAFLET-LICENSE`。
-- 无需注册。localStorage UUID 用于识别匿名设备贡献；清除本地存储可能重置标识，写入仍受人机验证与服务端限流保护。
+- 无需注册。localStorage UUID 用于识别匿名设备贡献；清除本地存储可能重置标识，写入仍受人机验证与服务端限流保护。服务端以密钥生成 IP HMAC，用于贡献去重及频率限制，不在贡献记录存储原始 IP；历史空哈希保留，不能作为有效举报网络计数。
 - 餐厅资料基于快照，并非完整实时商业数据库，出发前请向店家确认。
 - 仓库公开可查看，自有源码尚未声明独立开源许可证；第三方数据与组件仍遵守各自许可。
 

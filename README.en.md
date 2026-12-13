@@ -17,7 +17,7 @@ Free, no sign-up, no install. 650 Asian restaurants across San Gabriel Valley an
 |---|---|
 | Interactive map | Browse color-coded cuisine markers, marker clusters and synchronized restaurant listings. Zoom into clusters and reset the map to the selected region. |
 | Search and filters | Search by restaurant name; filter by Chinese, Japanese, Korean, Southeast Asian, bubble tea/desserts or other Asian cuisine. Filtered results automatically adjust the map view. |
-| Dining experience | Filter by seven tags: quiet, lively, solo dining, group dining, date night, no wait, and queue. Community votes and estimated reference tags are displayed separately. |
+| Dining experience | Filter by seven tags: quiet, lively, solo dining, group dining, date night, no wait, and queue. Community votes and estimated reference tags are displayed separately. Filters show only matching restaurants, each with a match explanation; untagged restaurants are excluded. |
 | Nearby restaurants | Allow browser geolocation to sort restaurants by distance and display approximate straight-line distances. |
 | Restaurant details | View available addresses, OSM opening hours, phone numbers and website information; open the location in Google Maps or OpenStreetMap. |
 | Responsive browsing | Use on phones, tablets or desktops. Listings load in batches of 50; the desktop map remains visible while browsing. |
@@ -34,9 +34,9 @@ Free, no sign-up, no install. 650 Asian restaurants across San Gabriel Valley an
 
 - Submit a restaurant name, street address, cuisine and map location without registering. Valid submissions enter a pending review queue; only approved entries appear publicly.
 - Share or revise dining-experience tags. Each anonymous device has one current set of tags per restaurant and can withdraw its own contribution.
-- Report incorrect locations. Three distinct anonymous identifiers reporting a location trigger a disputed-location notice, not automatic deletion.
+- Report incorrect locations. Three distinct IP hashes reporting a location within 30 days trigger a disputed-location notice, not automatic deletion.
 - Cloudflare Turnstile appears before restaurant submission and tag saving. The server requires a valid token, recognized restaurant IDs for voting, and the seven allowed tags; unexpected fields are rejected.
-- Device and IP rate limits protect writes. A device can submit up to five restaurants per day. Authorized maintainers can approve, reject or withdraw restaurant entries and roll back a device's votes.
+- Device and IP rate limits protect writes. Each device and each IP hash can submit up to five restaurants per day. Pending submissions expire after 14 days. Authorized maintainers can approve, reject or withdraw restaurant entries and roll back a device's votes.
 
 ## Coverage and languages
 
@@ -77,6 +77,7 @@ npx wrangler d1 execute asian-dish-tags --local --file schema.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/002_community.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/003_reports.sql
 npx wrangler d1 execute asian-dish-tags --local --file migrations/004_limits.sql
+npx wrangler d1 execute asian-dish-tags --local --file migrations/005_abuse.sql
 npx wrangler pages dev public --port 8794
 ```
 
@@ -84,7 +85,7 @@ For your own deployment, create a Pages project and D1 database in your own Clou
 
 ## Moderation
 
-For authorized maintainers using Wrangler:
+For authorized maintainers: install Wrangler 4.173.1 explicitly or set CAN_WRANGLER to that version’s executable. The script does not download tools automatically.
 
 ```sh
 python3 scripts/moderate.py list
@@ -111,7 +112,7 @@ Browser tests use Chrome and default to local port 8794; set AD_URL to select th
 
 - Map and initial restaurant data: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0; extracts from [BBBike](https://download.bbbike.org/osm/bbbike/).
 - Leaflet retains its original license; see `public/vendor/LEAFLET-LICENSE`.
-- No registration is required. A localStorage UUID identifies anonymous device contributions; clearing local storage can reset that identifier. Verification and server-side rate limits also apply.
+- No registration is required. A localStorage UUID identifies anonymous device contributions; clearing local storage can reset that identifier. Verification and server-side rate limits also apply. The server uses keyed IP hashes for contribution deduplication and rate limits, not raw IP addresses in contribution records. Legacy null hashes are retained and do not count toward distinct-network report thresholds.
 - Restaurant information is snapshot-based, not a comprehensive live business database. Check details with the restaurant before visiting.
 - This repository is publicly viewable. No separate open-source license has been declared for original project code; third-party data and components retain their respective licenses.
 
