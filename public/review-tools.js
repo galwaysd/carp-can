@@ -65,3 +65,10 @@ export function matchEvidence(r,k,votes={}){
  if(r.seed_tags?.includes(k)&&!r.seed_tags.includes(opposite[k]))return 'seed';
  return null;
 }
+
+// A restaurant can remain in the list even if it cannot be plotted.
+export function validMapPoint(r,area){
+ if(!r||!area||!Array.isArray(area.bbox))return false;
+ const {lat,lon}=r,[south,west,north,east]=area.bbox;
+ return Number.isFinite(lat)&&Number.isFinite(lon)&&lat!==0&&lon!==0&&lat>=south&&lat<=north&&lon>=west&&lon<=east;
+}
